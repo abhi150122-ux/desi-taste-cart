@@ -13,8 +13,45 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { ShopProvider } from "@/context/shop";
 import { Toaster } from "@/components/ui/sonner";
+import { isMaintenanceMode } from "@/lib/site-mode";
+import { Hammer, Clock3 } from "lucide-react";
+
+function MaintenancePage() {
+  useEffect(() => {
+    document.title = "Website Under Maintenance — Jain Desi and Pure";
+  }, []);
+
+  return (
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_var(--primary-soft)_0,_transparent_55%)]" />
+      <section className="relative w-full max-w-lg rounded-3xl border border-border bg-card/95 p-8 text-center shadow-lift sm:p-12">
+        <div className="mx-auto grid size-16 place-items-center rounded-full bg-primary-soft text-primary">
+          <Hammer className="size-7" aria-hidden="true" />
+        </div>
+        <p className="mt-6 text-xs font-bold uppercase tracking-[0.24em] text-primary">
+          Maintenance in progress
+        </p>
+        <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          We are working on something better
+        </h1>
+        <p className="mx-auto mt-4 max-w-md text-sm leading-6 text-muted-foreground sm:text-base">
+          Our website is temporarily unavailable while we make improvements.
+          Please check back shortly.
+        </p>
+        <div className="mt-7 inline-flex items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground">
+          <Clock3 className="size-4 text-primary" aria-hidden="true" />
+          Back soon
+        </div>
+      </section>
+    </main>
+  );
+}
 
 function NotFoundComponent() {
+  if (isMaintenanceMode) {
+    return <MaintenancePage />;
+  }
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
@@ -138,8 +175,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <ShopProvider>
-        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        <Outlet />
+        {isMaintenanceMode ? <MaintenancePage /> : <Outlet />}
         <Toaster position="bottom-center" richColors />
       </ShopProvider>
     </QueryClientProvider>
