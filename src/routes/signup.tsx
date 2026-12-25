@@ -228,7 +228,13 @@ function SignupPage() {
                   onChange={(e) => setAgree(e.target.checked)}
                   className="accent-[var(--primary)]"
                 />
-                I agree to Terms &amp; Conditions
+                I agree to{" "}
+                <Link
+                  to="/terms-and-conditions"
+                  className="font-semibold text-primary hover:underline"
+                >
+                  Terms &amp; Conditions
+                </Link>
               </label>
 
               <button

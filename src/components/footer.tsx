@@ -17,7 +17,7 @@ const pageLinks = [
   },
   {
     label: "Terms & Conditions",
-    href: "mailto:care@jaindesiandpure.in?subject=Terms%20and%20Conditions%20enquiry",
+    href: "/terms-and-conditions",
   },
   {
     label: "Shipping Policy",
@@ -50,9 +50,17 @@ export function Footer() {
           <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
             {pageLinks.map((l) => (
               <li key={l.label}>
-                {l.href === "/privacy-policy" || l.href === "/delete-account" ? (
+                {l.href === "/privacy-policy" ||
+                l.href === "/delete-account" ||
+                l.href === "/terms-and-conditions" ? (
                   <Link
-                    to={l.href === "/privacy-policy" ? "/privacy-policy" : "/delete-account"}
+                    to={
+                      l.href === "/privacy-policy"
+                        ? "/privacy-policy"
+                        : l.href === "/delete-account"
+                          ? "/delete-account"
+                          : "/terms-and-conditions"
+                    }
                     className="hover:text-primary"
                   >
                     {l.label}

@@ -224,10 +224,18 @@ function AccountPage() {
                 "Shipping Policy",
                 "Refund Policy",
               ].map((label) =>
-                label === "Privacy Policy" || label === "Request Account Deletion" ? (
+                ["Terms & Conditions", "Privacy Policy", "Request Account Deletion"].includes(
+                  label,
+                ) ? (
                   <Link
                     key={label}
-                    to={label === "Privacy Policy" ? "/privacy-policy" : "/delete-account"}
+                    to={
+                      label === "Terms & Conditions"
+                        ? "/terms-and-conditions"
+                        : label === "Privacy Policy"
+                          ? "/privacy-policy"
+                          : "/delete-account"
+                    }
                     className="rounded-full border px-3 py-1 hover:border-primary hover:text-primary"
                   >
                     {label}
