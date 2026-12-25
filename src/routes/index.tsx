@@ -21,7 +21,8 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Jain Desi and Pure — Pure Desi Taste, Naturally Better" },
       {
         property: "og:description",
-        content: "Quick delivery of cold pressed oils, desi ghee, dals, attas, spices and healthy desi snacks.",
+        content:
+          "Quick delivery of cold pressed oils, desi ghee, dals, attas, spices and healthy desi snacks.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -32,9 +33,17 @@ export const Route = createFileRoute("/")({
 
 const usps = [
   { icon: Leaf, title: "100% Natural", text: "Traditional and carefully selected products." },
-  { icon: ShieldCheck, title: "Cold Pressed Oils", text: "Naturally extracted, never chemically refined." },
+  {
+    icon: ShieldCheck,
+    title: "Cold Pressed Oils",
+    text: "Naturally extracted, never chemically refined.",
+  },
   { icon: Wheat, title: "Premium Quality", text: "Carefully sourced grains and pulses." },
-  { icon: HeartHandshake, title: "Made with Care", text: "Traditional taste with modern quality standards." },
+  {
+    icon: HeartHandshake,
+    title: "Made with Care",
+    text: "Traditional taste with modern quality standards.",
+  },
 ];
 
 function Index() {
@@ -51,11 +60,16 @@ function Index() {
         setIsLoading(true);
         setLoadError(false);
         console.log("[HOME] Loading home sections...");
-        
+
         const page = await fetchHomePage(1);
         setCategories(page.categories);
         setHomeSections([
-          { title: "Popular Products", slug: "", items: page.popularProducts, productsCount: page.popularProducts.length },
+          {
+            title: "Popular Products",
+            slug: "",
+            items: page.popularProducts,
+            productsCount: page.popularProducts.length,
+          },
           ...page.sections,
         ]);
         setNextCategoryPage(page.nextCategoryPage);
@@ -66,7 +80,7 @@ function Index() {
         setIsLoading(false);
       }
     };
-    
+
     loadSections();
   }, []);
 
@@ -101,7 +115,11 @@ function Index() {
         ) : loadError ? (
           <div className="py-10 text-center">
             <p className="text-muted-foreground">Products could not be loaded.</p>
-            <button type="button" className="mt-3 text-sm font-semibold text-primary" onClick={() => window.location.reload()}>
+            <button
+              type="button"
+              className="mt-3 text-sm font-semibold text-primary"
+              onClick={() => window.location.reload()}
+            >
               Try again
             </button>
           </div>
@@ -120,10 +138,14 @@ function Index() {
           </div>
         )}
 
-        <section className="my-10 rounded-3xl border border-accent/25 bg-card p-6 sm:p-10">
+        <section
+          id="about"
+          className="my-10 rounded-3xl border border-accent/25 bg-card p-6 sm:p-10"
+        >
           <h2 className="text-center text-2xl font-bold sm:text-3xl">Why Jain Desi and Pure?</h2>
           <p className="mt-2 text-center text-sm text-muted-foreground">
-            Built on the simple promise our family has kept for decades — nothing added, nothing hidden.
+            Built on the simple promise our family has kept for decades — nothing added, nothing
+            hidden.
           </p>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {usps.map(({ icon: Icon, title, text }) => (

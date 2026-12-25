@@ -4,7 +4,12 @@ import { Heart, Minus, Plus, ShieldCheck, Star, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { SiteLayout, Container, Breadcrumbs } from "@/components/site-layout";
 import { ProductSlider } from "@/components/product-slider";
-import { productBySlug, productsByCategory, type Product } from "@/lib/catalog";
+import {
+  productBySlug,
+  productImageFallback,
+  productsByCategory,
+  type Product,
+} from "@/lib/catalog";
 import { inr } from "@/lib/format";
 import { useShop } from "@/context/shop";
 import { PageLoader } from "@/components/page-loader";
@@ -26,7 +31,12 @@ export const Route = createFileRoute("/product/$slug")({
   },
   head: ({ loaderData }) => {
     if (!loaderData)
-      return { meta: [{ title: "Product not found — Jain Desi and Pure" }, { name: "robots", content: "noindex" }] };
+      return {
+        meta: [
+          { title: "Product not found — Jain Desi and Pure" },
+          { name: "robots", content: "noindex" },
+        ],
+      };
     const title = `${loaderData.name} — ${loaderData.unit} | Jain Desi and Pure`;
     return {
       meta: [
@@ -95,7 +105,7 @@ function ProductPage() {
     );
   }
 
-  const gallery = [product.image, product.image, product.image];
+  const gallery = product.images?.length ? product.images : [product.image];
 
   return (
     <SiteLayout>
@@ -109,6 +119,7 @@ function ProductPage() {
             <div className="group overflow-hidden rounded-3xl border border-accent/25 bg-card p-4">
               <RetryImage
                 src={gallery[activeImage]}
+                fallbackSrc={productImageFallback(product.category)}
                 alt={product.name}
                 width={700}
                 height={700}
@@ -124,7 +135,15 @@ function ProductPage() {
                   onClick={() => setActiveImage(i)}
                   className={`size-20 overflow-hidden rounded-xl border-2 ${i === activeImage ? "border-primary" : "border-border"}`}
                 >
-                  <RetryImage src={g} alt="" width={80} height={80} loading="lazy" className="size-full object-cover" />
+                  <RetryImage
+                    src={g}
+                    fallbackSrc={productImageFallback(product.category)}
+                    alt=""
+                    width={80}
+                    height={80}
+                    loading="lazy"
+                    className="size-full object-cover"
+                  />
                 </button>
               ))}
             </div>
@@ -150,35 +169,56 @@ function ProductPage() {
               <span className="text-3xl font-bold">{inr(product.price)}</span>
               {product.mrp > product.price && (
                 <>
-                  <span className="text-lg text-muted-foreground line-through">{inr(product.mrp)}</span>
+                  <span className="text-lg text-muted-foreground line-through">
+                    {inr(product.mrp)}
+                  </span>
                   <span className="rounded-md bg-primary-soft px-2 py-0.5 text-sm font-bold text-primary">
                     {product.discount}% OFF
                   </span>
                 </>
               )}
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">Inclusive of all taxes</p>
+            <p className="mt-1 text-xs text-muted-foreground">Tax calculated at checkout</p>
 
-            <p className={`mt-3 text-sm font-semibold ${product.stock > 0 ? "text-primary" : "text-destructive"}`}>
+            <p
+              className={`mt-3 text-sm font-semibold ${product.stock > 0 ? "text-primary" : "text-destructive"}`}
+            >
               {product.stock > 0 ? `In stock — ${product.stock} packs available` : "Out of stock"}
             </p>
 
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <div className="flex items-center gap-3 rounded-xl border px-3 py-2.5">
-                <button type="button" aria-label="Decrease" onClick={() => setLocalQty((q) => Math.max(1, q - 1))}>
+                <button
+                  type="button"
+                  aria-label="Decrease"
+                  onClick={() => setLocalQty((q) => Math.max(1, q - 1))}
+                >
                   <Minus className="size-4" />
                 </button>
                 <span className="min-w-6 text-center font-bold">{qty}</span>
-                <button type="button" aria-label="Increase" onClick={() => setLocalQty((q) => q + 1)}>
+                <button
+                  type="button"
+                  aria-label="Increase"
+                  onClick={() => setLocalQty((q) => q + 1)}
+                >
                   <Plus className="size-4" />
                 </button>
               </div>
 
               <button
                 type="button"
-                onClick={() => {
-                  addToCart(product.id, qty);
-                  toast.success(`${product.name} — ${product.unit} added to cart`);
+                onClick={async () => {
+                  try {
+                    if (await addToCart(product.id, qty, { returnTo: "/cart" })) {
+                      toast.success(`${product.name} — ${product.unit} added to cart`);
+                    }
+                  } catch (error) {
+                    toast.error(
+                      error instanceof Error
+                        ? error.message
+                        : "Could not add this product to your cart.",
+                    );
+                  }
                 }}
                 className="flex-1 rounded-xl border border-primary bg-primary-soft px-6 py-3 text-sm font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground sm:flex-none"
               >
@@ -186,9 +226,16 @@ function ProductPage() {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  addToCart(product.id, qty);
-                  navigate({ to: "/checkout" });
+                onClick={async () => {
+                  try {
+                    if (await addToCart(product.id, qty, { returnTo: "/checkout" })) {
+                      navigate({ to: "/checkout" });
+                    }
+                  } catch (error) {
+                    toast.error(
+                      error instanceof Error ? error.message : "Could not start checkout.",
+                    );
+                  }
                 }}
                 className="flex-1 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground sm:flex-none"
               >
@@ -199,18 +246,28 @@ function ProductPage() {
                 aria-label="Toggle wishlist"
                 onClick={() => {
                   toggleWishlist(product.id);
-                  toast.success(inWishlist(product.id) ? "Removed from wishlist" : "Saved to wishlist");
+                  toast.success(
+                    inWishlist(product.id) ? "Removed from wishlist" : "Saved to wishlist",
+                  );
                 }}
                 className="grid size-11 place-items-center rounded-xl border"
               >
-                <Heart className={inWishlist(product.id) ? "size-5 fill-destructive text-destructive" : "size-5"} />
+                <Heart
+                  className={
+                    inWishlist(product.id) ? "size-5 fill-destructive text-destructive" : "size-5"
+                  }
+                />
               </button>
             </div>
 
             {inCart > 0 && (
               <div className="mt-3 flex items-center justify-between rounded-xl bg-primary-soft px-4 py-2.5 text-sm">
                 <span className="font-medium text-primary">{inCart} in your cart</span>
-                <button type="button" onClick={() => setQty(product.id, 0)} className="text-xs font-semibold underline">
+                <button
+                  type="button"
+                  onClick={() => setQty(product.id, 0)}
+                  className="text-xs font-semibold underline"
+                >
                   Remove
                 </button>
               </div>
@@ -238,7 +295,9 @@ function ProductPage() {
         <section className="mt-10 grid gap-6 lg:grid-cols-2">
           <div className="rounded-2xl border bg-card p-6">
             <h2 className="text-lg font-bold">Product Description</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{product.description}</p>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              {product.description}
+            </p>
           </div>
           <div className="rounded-2xl border bg-card p-6">
             <h2 className="text-lg font-bold">Product Information</h2>
@@ -251,7 +310,10 @@ function ProductPage() {
                 ["Manufacturer", "Jain Desi and Pure Foods, Indore, Madhya Pradesh"],
                 ["Shelf Life", "6 months from date of packaging"],
               ].map(([k, v]) => (
-                <div key={k} className="grid grid-cols-[120px_minmax(0,1fr)] gap-2 border-b border-border/60 pb-2">
+                <div
+                  key={k}
+                  className="grid grid-cols-[120px_minmax(0,1fr)] gap-2 border-b border-border/60 pb-2"
+                >
                   <dt className="text-muted-foreground">{k}</dt>
                   <dd className="font-medium">{v}</dd>
                 </div>

@@ -33,7 +33,7 @@ function CategoryPage() {
   const { slug } = Route.useParams();
   const [category, setCategory] = useState<Category | null>(null);
   const [all, setAll] = useState<Product[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
@@ -104,7 +104,11 @@ function CategoryPage() {
           <Breadcrumbs items={[{ label: "Categories" }, { label: "Unavailable" }]} />
           <div className="py-10 text-center">
             <p className="text-muted-foreground">Category products could not be loaded.</p>
-            <button type="button" className="mt-3 text-sm font-semibold text-primary" onClick={() => window.location.reload()}>
+            <button
+              type="button"
+              className="mt-3 text-sm font-semibold text-primary"
+              onClick={() => window.location.reload()}
+            >
               Try again
             </button>
           </div>
@@ -132,7 +136,9 @@ function CategoryPage() {
           <div className="absolute inset-0 bg-gradient-to-r from-background/95 to-background/20" />
           <div className="absolute inset-0 flex flex-col justify-center px-6 sm:px-10">
             <h1 className="text-2xl font-bold sm:text-4xl">{category_data.name}</h1>
-            <p className="mt-1 max-w-lg text-sm text-muted-foreground">{category_data.description}</p>
+            <p className="mt-1 max-w-lg text-sm text-muted-foreground">
+              {category_data.description}
+            </p>
             <p className="mt-2 text-xs font-semibold text-primary">{all.length} products</p>
           </div>
         </div>
@@ -192,7 +198,8 @@ function CategoryPage() {
             <div className="mt-4">
               <p className="text-xs font-semibold">Brand</p>
               <label className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-                <input type="checkbox" defaultChecked className="accent-[var(--primary)]" /> Jain Desi and Pure
+                <input type="checkbox" defaultChecked className="accent-[var(--primary)]" /> Jain
+                Desi and Pure
               </label>
             </div>
 
@@ -209,7 +216,9 @@ function CategoryPage() {
 
           <div>
             <div className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-              <p className="truncate text-sm text-muted-foreground">Showing {filtered.length} products</p>
+              <p className="truncate text-sm text-muted-foreground">
+                Showing {filtered.length} products
+              </p>
               <select
                 aria-label="Sort products"
                 value={sort}
@@ -227,7 +236,9 @@ function CategoryPage() {
             {filtered.length === 0 ? (
               <div className="rounded-2xl border bg-card p-10 text-center">
                 <p className="font-semibold">No products match these filters</p>
-                <p className="mt-1 text-sm text-muted-foreground">Try widening the price range or rating.</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Try widening the price range or rating.
+                </p>
               </div>
             ) : (
               <ProductGrid products={filtered} />

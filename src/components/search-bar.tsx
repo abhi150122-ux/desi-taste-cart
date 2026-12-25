@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Search, X } from "lucide-react";
-import { searchProducts, type Product } from "@/lib/catalog";
+import { productImageFallback, searchProducts, type Product } from "@/lib/catalog";
 import { inr } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { RetryImage } from "./retry-image";
@@ -90,6 +90,7 @@ export function SearchBar({ className, autoFocus }: { className?: string; autoFo
                   >
                     <RetryImage
                       src={p.image}
+                      fallbackSrc={productImageFallback(p.category)}
                       alt={p.name}
                       width={40}
                       height={40}

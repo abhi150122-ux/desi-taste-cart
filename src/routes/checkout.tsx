@@ -163,6 +163,13 @@ function CheckoutPage() {
   };
 
   const submit = async () => {
+    if (!totals.deliveryReady) {
+      toast.error(
+        totals.deliveryError ?? "Please wait while we calculate your delivery fee.",
+      );
+      return;
+    }
+
     if (payment === "Cash on Delivery" && codEnabled === false) {
       toast.error("Cash on Delivery is currently unavailable");
       return;
@@ -359,7 +366,15 @@ function CheckoutPage() {
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">Delivery</dt>
-                <dd>{totals.delivery === 0 ? "FREE" : inr(totals.delivery)}</dd>
+                <dd>
+                  {!totals.deliveryReady
+                    ? totals.deliveryError
+                      ? "Unavailable"
+                      : "Calculating…"
+                    : totals.delivery === 0
+                      ? "FREE"
+                      : inr(totals.delivery)}
+                </dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">Tax</dt>
@@ -367,16 +382,28 @@ function CheckoutPage() {
               </div>
               <div className="flex justify-between border-t pt-3 text-base font-bold">
                 <dt>Total</dt>
-                <dd>{inr(totals.total)}</dd>
+                <dd>{totals.deliveryReady ? inr(totals.total) : "—"}</dd>
               </div>
             </dl>
+            {!totals.deliveryReady && (
+              <p
+                role={totals.deliveryError ? "alert" : "status"}
+                className="text-xs text-muted-foreground"
+              >
+                {totals.deliveryError ?? "Calculating delivery fee…"}
+              </p>
+            )}
             <button
               type="button"
-              disabled={placing}
+              disabled={placing || !totals.deliveryReady}
               onClick={submit}
               className="w-full rounded-xl bg-primary py-3 text-sm font-bold text-primary-foreground disabled:opacity-60"
             >
-              {placing ? "Processing payment…" : "Place Order"}
+              {!totals.deliveryReady
+                ? "Calculating total…"
+                : placing
+                  ? "Processing payment…"
+                  : "Place Order"}
             </button>
           </aside>
         </div>

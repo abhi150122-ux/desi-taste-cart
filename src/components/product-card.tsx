@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Heart, Minus, Plus, Star } from "lucide-react";
 import { toast } from "sonner";
-import type { Product } from "@/lib/catalog";
+import { productImageFallback, type Product } from "@/lib/catalog";
 import { inr } from "@/lib/format";
 import { useShop } from "@/context/shop";
 import { cn } from "@/lib/utils";
@@ -29,7 +29,10 @@ export function ProductCard({ product, className }: { product: Product; classNam
         className="absolute top-4 right-4 z-10 grid size-8 place-items-center rounded-full bg-card/90 backdrop-blur transition-transform hover:scale-110"
       >
         <Heart
-          className={cn("size-4 transition-colors", wished ? "animate-pop fill-destructive text-destructive" : "text-muted-foreground")}
+          className={cn(
+            "size-4 transition-colors",
+            wished ? "animate-pop fill-destructive text-destructive" : "text-muted-foreground",
+          )}
         />
       </button>
 
@@ -42,6 +45,7 @@ export function ProductCard({ product, className }: { product: Product; classNam
           )}
           <RetryImage
             src={product.image}
+            fallbackSrc={productImageFallback(product.category)}
             alt={product.name}
             width={400}
             height={400}
@@ -81,9 +85,18 @@ export function ProductCard({ product, className }: { product: Product; classNam
           {qty === 0 ? (
             <button
               type="button"
-              onClick={() => {
-                addToCart(product.id);
-                toast.success(`${product.name} — ${product.unit} added to cart`);
+              onClick={async () => {
+                try {
+                  if (await addToCart(product.id, 1, { returnTo: "/cart" })) {
+                    toast.success(`${product.name} — ${product.unit} added to cart`);
+                  }
+                } catch (error) {
+                  toast.error(
+                    error instanceof Error
+                      ? error.message
+                      : "Could not add this product to your cart.",
+                  );
+                }
               }}
               className="shrink-0 rounded-xl border border-primary bg-primary-soft px-4 py-1.5 text-sm font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
             >
@@ -91,11 +104,19 @@ export function ProductCard({ product, className }: { product: Product; classNam
             </button>
           ) : (
             <div className="flex shrink-0 items-center gap-2 rounded-xl bg-primary px-2 py-1.5 text-primary-foreground">
-              <button type="button" aria-label="Decrease quantity" onClick={() => setQty(product.id, qty - 1)}>
+              <button
+                type="button"
+                aria-label="Decrease quantity"
+                onClick={() => setQty(product.id, qty - 1)}
+              >
                 <Minus className="size-4" />
               </button>
               <span className="min-w-4 text-center text-sm font-bold">{qty}</span>
-              <button type="button" aria-label="Increase quantity" onClick={() => setQty(product.id, qty + 1)}>
+              <button
+                type="button"
+                aria-label="Increase quantity"
+                onClick={() => setQty(product.id, qty + 1)}
+              >
                 <Plus className="size-4" />
               </button>
             </div>

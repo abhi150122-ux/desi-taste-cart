@@ -10,7 +10,10 @@ export const Route = createFileRoute("/signup")({
   head: () => ({
     meta: [
       { title: "Create Account — Jain Desi and Pure" },
-      { name: "description", content: "Create your account to shop pure desi groceries with faster checkout." },
+      {
+        name: "description",
+        content: "Create your account to shop pure desi groceries with faster checkout.",
+      },
       { property: "og:title", content: "Create Account — Jain Desi and Pure" },
       { property: "og:description", content: "Join Jain Desi and Pure in under a minute." },
       { property: "og:type", content: "website" },
@@ -64,8 +67,12 @@ function SignupPage() {
         return;
       }
 
-      const token = typeof result === "object" && result && "token" in result ? String(result.token ?? "") : "";
-      const userData = (result && typeof result === "object" && "user" in result && result.user) || {
+      const token =
+        typeof result === "object" && result && "token" in result ? String(result.token ?? "") : "";
+      const userData = (result &&
+        typeof result === "object" &&
+        "user" in result &&
+        result.user) || {
         name: form.name,
         email: form.email,
         mobile: form.mobile,
@@ -99,8 +106,10 @@ function SignupPage() {
     try {
       setSigningUp(true);
       const result = await apiVerifyRegistrationOtp({ email: form.email, otp });
-      const token = typeof result === "object" && result && "token" in result ? String(result.token ?? "") : "";
-      const userData = (result && typeof result === "object" && "user" in result && result.user) || result;
+      const token =
+        typeof result === "object" && result && "token" in result ? String(result.token ?? "") : "";
+      const userData =
+        (result && typeof result === "object" && "user" in result && result.user) || result;
 
       if (!token || !userData || typeof userData !== "object") {
         throw new Error("Registration verification did not return a valid account.");
@@ -128,11 +137,15 @@ function SignupPage() {
       <Container className="py-10">
         <div className="mx-auto max-w-md rounded-3xl border border-accent/25 bg-card p-8">
           <h1 className="text-center text-2xl font-bold">Create Account</h1>
-          <p className="mt-1 text-center text-sm text-muted-foreground">Pure Desi Taste, Naturally Better</p>
+          <p className="mt-1 text-center text-sm text-muted-foreground">
+            Pure Desi Taste, Naturally Better
+          </p>
 
           {verificationStep ? (
             <form onSubmit={verifyRegistration} className="mt-6 space-y-3">
-              <p className="text-sm text-muted-foreground">Enter the 6-digit code sent to {form.email}.</p>
+              <p className="text-sm text-muted-foreground">
+                Enter the 6-digit code sent to {form.email}.
+              </p>
               <label className="block text-xs font-medium">
                 Verification code
                 <input
@@ -145,7 +158,11 @@ function SignupPage() {
                   className="mt-1 w-full rounded-xl border bg-background px-3 py-2.5 text-sm tracking-[0.35em] outline-none focus:border-primary"
                 />
               </label>
-              <button type="submit" disabled={signingUp} className="w-full rounded-xl bg-primary py-3 text-sm font-bold text-primary-foreground disabled:opacity-60">
+              <button
+                type="submit"
+                disabled={signingUp}
+                className="w-full rounded-xl bg-primary py-3 text-sm font-bold text-primary-foreground disabled:opacity-60"
+              >
                 {signingUp ? "Verifying..." : "Verify & Create Account"}
               </button>
             </form>
@@ -164,7 +181,15 @@ function SignupPage() {
                   {label}
                   <span className="relative mt-1 block">
                     <input
-                      type={key === "password" ? (showPassword ? "text" : type) : showConfirmPassword ? "text" : type}
+                      type={
+                        key === "password"
+                          ? showPassword
+                            ? "text"
+                            : type
+                          : showConfirmPassword
+                            ? "text"
+                            : type
+                      }
                       value={form[key]}
                       maxLength={80}
                       onChange={(e) => setForm({ ...form, [key]: e.target.value })}
@@ -173,11 +198,23 @@ function SignupPage() {
                     {key !== "name" && key !== "mobile" && key !== "email" && (
                       <button
                         type="button"
-                        aria-label={(key === "password" ? showPassword : showConfirmPassword) ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
-                        onClick={() => key === "password" ? setShowPassword((visible) => !visible) : setShowConfirmPassword((visible) => !visible)}
+                        aria-label={
+                          (key === "password" ? showPassword : showConfirmPassword)
+                            ? `Hide ${label.toLowerCase()}`
+                            : `Show ${label.toLowerCase()}`
+                        }
+                        onClick={() =>
+                          key === "password"
+                            ? setShowPassword((visible) => !visible)
+                            : setShowConfirmPassword((visible) => !visible)
+                        }
                         className="absolute inset-y-0 right-0 grid w-10 place-items-center text-muted-foreground hover:text-foreground"
                       >
-                        {(key === "password" ? showPassword : showConfirmPassword) ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                        {(key === "password" ? showPassword : showConfirmPassword) ? (
+                          <EyeOff className="size-4" />
+                        ) : (
+                          <Eye className="size-4" />
+                        )}
                       </button>
                     )}
                   </span>
@@ -194,7 +231,11 @@ function SignupPage() {
                 I agree to Terms &amp; Conditions
               </label>
 
-              <button type="submit" disabled={signingUp} className="w-full rounded-xl bg-primary py-3 text-sm font-bold text-primary-foreground disabled:opacity-60">
+              <button
+                type="submit"
+                disabled={signingUp}
+                className="w-full rounded-xl bg-primary py-3 text-sm font-bold text-primary-foreground disabled:opacity-60"
+              >
                 {signingUp ? "Creating account..." : "Create Account"}
               </button>
             </form>
@@ -202,7 +243,11 @@ function SignupPage() {
 
           <p className="mt-4 text-center text-xs text-muted-foreground">
             Already have an account?{" "}
-            <Link to="/login" className="font-semibold text-primary">
+            <Link
+              to="/login"
+              search={{ returnTo: "/account" }}
+              className="font-semibold text-primary"
+            >
               Login
             </Link>
           </p>

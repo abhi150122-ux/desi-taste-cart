@@ -43,9 +43,12 @@ function AccountPage() {
         <Container>
           <div className="mx-auto max-w-md rounded-3xl border bg-card p-10 text-center">
             <h1 className="text-xl font-bold">You are not logged in</h1>
-            <p className="mt-1 text-sm text-muted-foreground">Login to view your orders and saved addresses.</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Login to view your orders and saved addresses.
+            </p>
             <Link
               to="/login"
+              search={{ returnTo: "/account" }}
               className="mt-6 inline-flex rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground"
             >
               Login
@@ -109,19 +112,31 @@ function AccountPage() {
               </button>
             </div>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-              {addresses.length > 0 ? addresses.map((a) => (
-                <li key={a.id} className="rounded-xl bg-secondary/60 p-3">
-                  <span className="font-semibold text-foreground">{a.fullName}</span> · {a.house}, {a.street},{" "}
-                  {a.city}, {a.state} — {a.pincode}
-                </li>
-              )) : <li>No saved addresses yet.</li>}
+              {addresses.length > 0 ? (
+                addresses.map((a) => (
+                  <li key={a.id} className="rounded-xl bg-secondary/60 p-3">
+                    <span className="font-semibold text-foreground">{a.fullName}</span> · {a.house},{" "}
+                    {a.street}, {a.city}, {a.state} — {a.pincode}
+                  </li>
+                ))
+              ) : (
+                <li>No saved addresses yet.</li>
+              )}
             </ul>
             {showAddressForm && (
               <form
                 className="mt-4 grid gap-3 sm:grid-cols-2"
                 onSubmit={async (event) => {
                   event.preventDefault();
-                  if (!addressForm.fullName || !addressForm.mobile || !addressForm.house || !addressForm.street || !addressForm.city || !addressForm.state || !addressForm.pincode) {
+                  if (
+                    !addressForm.fullName ||
+                    !addressForm.mobile ||
+                    !addressForm.house ||
+                    !addressForm.street ||
+                    !addressForm.city ||
+                    !addressForm.state ||
+                    !addressForm.pincode
+                  ) {
                     toast.error("Please fill all required address fields");
                     return;
                   }
@@ -147,21 +162,26 @@ function AccountPage() {
                   }
                 }}
               >
-                {([
-                  ["fullName", "Full name"],
-                  ["mobile", "Mobile number"],
-                  ["house", "House / flat / street"],
-                  ["street", "Area"],
-                  ["landmark", "Landmark"],
-                  ["city", "City"],
-                  ["state", "State"],
-                  ["pincode", "Pincode"],
-                ] as const).map(([key, label]) => (
+                {(
+                  [
+                    ["fullName", "Full name"],
+                    ["mobile", "Mobile number"],
+                    ["house", "House / flat / street"],
+                    ["street", "Area"],
+                    ["landmark", "Landmark"],
+                    ["city", "City"],
+                    ["state", "State"],
+                    ["pincode", "Pincode"],
+                  ] as const
+                ).map(([key, label]) => (
                   <label key={key} className="grid gap-1 text-xs font-semibold">
-                    {label}{!["landmark"].includes(key) && " *"}
+                    {label}
+                    {!["landmark"].includes(key) && " *"}
                     <input
                       value={addressForm[key]}
-                      onChange={(event) => setAddressForm((current) => ({ ...current, [key]: event.target.value }))}
+                      onChange={(event) =>
+                        setAddressForm((current) => ({ ...current, [key]: event.target.value }))
+                      }
                       required={key !== "landmark"}
                       inputMode={key === "mobile" || key === "pincode" ? "numeric" : undefined}
                       className="rounded-xl border bg-background px-3 py-2.5 text-sm font-normal outline-none focus:border-primary"
@@ -182,13 +202,42 @@ function AccountPage() {
           <section className="rounded-2xl border bg-card p-5 lg:col-span-3">
             <h2 className="font-bold">Help &amp; Support</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              WhatsApp +91 98765 43210 · care@jaindesiandpure.in · Mon–Sat, 8 AM to 9 PM
+              <a
+                href="https://wa.me/919953546362"
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-primary"
+              >
+                WhatsApp +91 99535 46362
+              </a>
+              {" · "}
+              <a href="mailto:care@jaindesiandpure.in" className="hover:text-primary">
+                care@jaindesiandpure.in
+              </a>
+              {" · Mon–Sat, 8 AM to 9 PM"}
             </p>
             <div className="mt-3 flex flex-wrap gap-2 text-xs text-muted-foreground">
-              <span className="rounded-full border px-3 py-1">Terms &amp; Conditions</span>
-              <span className="rounded-full border px-3 py-1">Privacy Policy</span>
-              <span className="rounded-full border px-3 py-1">Shipping Policy</span>
-              <span className="rounded-full border px-3 py-1">Refund Policy</span>
+              {["Terms & Conditions", "Privacy Policy", "Shipping Policy", "Refund Policy"].map(
+                (label) => (
+                  label === "Privacy Policy" ? (
+                    <Link
+                      key={label}
+                      to="/privacy-policy"
+                      className="rounded-full border px-3 py-1 hover:border-primary hover:text-primary"
+                    >
+                      {label}
+                    </Link>
+                  ) : (
+                    <a
+                      key={label}
+                      href={`mailto:care@jaindesiandpure.in?subject=${encodeURIComponent(`${label} enquiry`)}`}
+                      className="rounded-full border px-3 py-1 hover:border-primary hover:text-primary"
+                    >
+                      {label}
+                    </a>
+                  )
+                ),
+              )}
             </div>
             <button
               type="button"

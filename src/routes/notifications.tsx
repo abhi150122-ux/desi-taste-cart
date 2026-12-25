@@ -59,7 +59,9 @@ function NotificationsPage() {
       await apiMarkNotificationRead(notificationId);
       setItems((current) =>
         current.map((item) =>
-          String(item.id) === String(notificationId) ? { ...item, read_at: new Date().toISOString() } : item,
+          String(item.id) === String(notificationId)
+            ? { ...item, read_at: new Date().toISOString() }
+            : item,
         ),
       );
     } catch (error) {
@@ -78,14 +80,22 @@ function NotificationsPage() {
         {!user ? (
           <div className="mt-8 rounded-2xl border bg-card p-8 text-center">
             <p className="text-sm text-muted-foreground">Please log in to view notifications.</p>
-            <Link to="/login" className="mt-4 inline-flex rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">
+            <Link
+              to="/login"
+              search={{ returnTo: "/notifications" }}
+              className="mt-4 inline-flex rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground"
+            >
               Login
             </Link>
           </div>
         ) : loading ? (
-          <div className="mt-8 rounded-2xl border bg-card p-6 text-sm text-muted-foreground">Loading notifications...</div>
+          <div className="mt-8 rounded-2xl border bg-card p-6 text-sm text-muted-foreground">
+            Loading notifications...
+          </div>
         ) : items.length === 0 ? (
-          <div className="mt-8 rounded-2xl border bg-card p-6 text-sm text-muted-foreground">No notifications yet.</div>
+          <div className="mt-8 rounded-2xl border bg-card p-6 text-sm text-muted-foreground">
+            No notifications yet.
+          </div>
         ) : (
           <div className="mt-6 space-y-3">
             {items.map((item) => {
@@ -93,12 +103,19 @@ function NotificationsPage() {
               const isRead = Boolean(item.read_at);
 
               return (
-                <article key={String(item.id)} className={`rounded-2xl border p-4 ${isRead ? "bg-card" : "bg-primary-soft/40 border-primary/30"}`}>
+                <article
+                  key={String(item.id)}
+                  className={`rounded-2xl border p-4 ${isRead ? "bg-card" : "bg-primary-soft/40 border-primary/30"}`}
+                >
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <p className="font-semibold">{item.title ?? item.type ?? "Update"}</p>
                       <p className="mt-1 text-sm text-muted-foreground">{body}</p>
-                      <p className="mt-2 text-[11px] text-muted-foreground">{item.created_at ? new Date(item.created_at).toLocaleString("en-IN") : "Just now"}</p>
+                      <p className="mt-2 text-[11px] text-muted-foreground">
+                        {item.created_at
+                          ? new Date(item.created_at).toLocaleString("en-IN")
+                          : "Just now"}
+                      </p>
                     </div>
                     {!isRead && (
                       <button

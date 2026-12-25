@@ -16,6 +16,7 @@ const API_ORIGIN = new URL(API_BASE_URL).origin;
 
 export const CATEGORY_IMAGES: Record<string, string> = {
   "cold-pressed-oils": oils,
+  "atta-flour": atta,
   "atta-flours": atta,
   "dals-pulses": dals,
   "rice-grains": rice,
@@ -45,6 +46,7 @@ export type Category = {
   slug: string;
   description: string;
   image: string;
+  images?: string[];
   products_count?: number;
 };
 
@@ -66,16 +68,17 @@ export const normalizeImageUrl = (value: unknown): string => {
 };
 
 const mapApiCategory = (apiCat: ApiCategory): Category => {
-  const slug = ((apiCat['slug'] as string) || (apiCat['name'] as string) || "")
+  const slug = ((apiCat["slug"] as string) || (apiCat["name"] as string) || "")
     .toLowerCase()
     .replace(/\s+/g, "-");
   return {
-    id: (apiCat['id'] as string) || slug,
-    name: (apiCat['name'] as string) || "",
+    id: (apiCat["id"] as string) || slug,
+    name: (apiCat["name"] as string) || "",
     slug: slug,
-    description: (apiCat['description'] as string) || "",
-    image: normalizeImageUrl(apiCat['image_url'] ?? apiCat['image']) || CATEGORY_IMAGES[slug] || oils,
-    products_count: Number(apiCat['products_count'] ?? 0),
+    description: (apiCat["description"] as string) || "",
+    image:
+      normalizeImageUrl(apiCat["image_url"] ?? apiCat["image"]) || CATEGORY_IMAGES[slug] || oils,
+    products_count: Number(apiCat["products_count"] ?? 0),
   };
 };
 
@@ -85,17 +88,17 @@ export const fetchCategories = async (limit = 30): Promise<Category[]> => {
     const url = `${API_BASE_URL}/categories?limit=${Math.min(30, Math.max(1, limit))}`;
     console.log(`[API] Fetching categories from: ${url}`);
     const response = await fetch(url, { cache: "no-store" });
-    
+
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}: ${response.statusText}`);
     }
-    
+
     const data = await response.json();
     console.log(`[API] Categories response:`, data);
-    
+
     // Handle array response (list of categories)
     let categoryList: any[] = [];
-    
+
     if (Array.isArray(data)) {
       categoryList = data;
     } else if (data.data && Array.isArray(data.data)) {
@@ -105,12 +108,12 @@ export const fetchCategories = async (limit = 30): Promise<Category[]> => {
     } else if (data.category) {
       categoryList = [data.category];
     }
-    
+
     console.log(`[API] Found ${categoryList.length} categories`);
-    
+
     const categories = categoryList.map(mapApiCategory);
     console.log(`[API] Mapped categories:`, categories);
-    
+
     return categories;
   } catch (error) {
     console.error("[API] Error fetching categories:", error);
@@ -137,6 +140,7 @@ export type Product = {
   discount: number;
   unit: string;
   image: string;
+  images?: string[];
   stock: number;
   rating: number;
   reviewCount: number;
@@ -185,64 +189,92 @@ const slugify = (s: string) =>
 // Map API product response to Product type
 const mapApiProduct = (apiProduct: ApiProduct, categoryName: string = ""): Product => {
   // Flexible field mapping - try multiple possible field names
-  const name = ((apiProduct['name'] as string) || 
-               (apiProduct['product_name'] as string) || 
-               (apiProduct['title'] as string) || "");
+  const name =
+    (apiProduct["name"] as string) ||
+    (apiProduct["product_name"] as string) ||
+    (apiProduct["title"] as string) ||
+    "";
   const price = Number(
-    (apiProduct['display_price'] as any) ||
-    (apiProduct['discount_price'] as any) ||
-    (apiProduct['price'] as any) || 
-    (apiProduct['selling_price'] as any) || 
-    (apiProduct['sale_price'] as any) || 0
+    (apiProduct["display_price"] as any) ||
+      (apiProduct["discount_price"] as any) ||
+      (apiProduct["price"] as any) ||
+      (apiProduct["selling_price"] as any) ||
+      (apiProduct["sale_price"] as any) ||
+      0,
   );
   const mrp = Number(
-    (apiProduct['mrp'] as any) || 
-    (apiProduct['original_price'] as any) || 
-    (apiProduct['list_price'] as any) || price
+    (apiProduct["mrp"] as any) ||
+      (apiProduct["original_price"] as any) ||
+      (apiProduct["list_price"] as any) ||
+      price,
   );
-  const inventory = apiProduct['inventory'];
-  const inventoryStock = inventory && typeof inventory === "object"
-    ? Number(inventory['stock_quantity'] ?? 0) - Number(inventory['reserved_quantity'] ?? 0)
-    : 0;
-  const stockValue = apiProduct['available_stock'] ?? apiProduct['stock'] ?? apiProduct['quantity'];
+  const inventory = apiProduct["inventory"];
+  const inventoryStock =
+    inventory && typeof inventory === "object"
+      ? Number(inventory["stock_quantity"] ?? 0) - Number(inventory["reserved_quantity"] ?? 0)
+      : 0;
+  const stockValue = apiProduct["available_stock"] ?? apiProduct["stock"] ?? apiProduct["quantity"];
   const stock = Math.max(
     0,
     Number.isFinite(Number(stockValue)) ? Number(stockValue) : inventoryStock,
   );
   const rating = Number(
-    (apiProduct['rating'] as any) || 
-    (apiProduct['average_rating'] as any) || 0
+    apiProduct["rating_average"] ?? apiProduct["rating"] ?? apiProduct["average_rating"] ?? 0,
   );
   const reviewCount = Number(
-    (apiProduct['review_count'] as any) || 
-    (apiProduct['reviews_count'] as any) || 
-    (apiProduct['num_reviews'] as any) || 0
+    apiProduct["rating_count"] ??
+      apiProduct["review_count"] ??
+      apiProduct["reviews_count"] ??
+      apiProduct["num_reviews"] ??
+      0,
   );
-  const image = normalizeImageUrl((apiProduct['image'] as string) || 
-                (apiProduct['image_url'] as string) || 
-                (apiProduct['photo'] as string) || "");
-  
+  const image = normalizeImageUrl(
+    (apiProduct["image"] as string) ||
+      (apiProduct["image_url"] as string) ||
+      (apiProduct["photo"] as string) ||
+      "",
+  );
+  const rawImages =
+    apiProduct["images"] ?? apiProduct["gallery_images"] ?? apiProduct["image_gallery"];
+  const images = [
+    image,
+    ...(Array.isArray(rawImages)
+      ? rawImages.map((entry: unknown) => {
+          if (typeof entry === "string") return normalizeImageUrl(entry);
+          if (entry && typeof entry === "object") {
+            const imageEntry = entry as Record<string, unknown>;
+            return normalizeImageUrl(
+              imageEntry["image_url"] ?? imageEntry["url"] ?? imageEntry["path"],
+            );
+          }
+          return "";
+        })
+      : []),
+  ].filter((entry, index, list) => Boolean(entry) && list.indexOf(entry) === index);
+
   // Category can be: string slug, object with slug, object with id.
   // Some APIs only return category_id, which is not the slug used in frontend routes.
   let category = "";
   let categoryLabel = "";
-  if (typeof apiProduct['category'] === 'string') {
-    category = apiProduct['category'];
-  } else if (apiProduct['category'] && typeof apiProduct['category'] === 'object') {
-    category = (apiProduct['category']['slug'] as string) || "";
-    categoryLabel = (apiProduct['category']['name'] as string) || "";
+  if (typeof apiProduct["category"] === "string") {
+    category = apiProduct["category"];
+  } else if (apiProduct["category"] && typeof apiProduct["category"] === "object") {
+    category = (apiProduct["category"]["slug"] as string) || "";
+    categoryLabel = (apiProduct["category"]["name"] as string) || "";
   }
 
   if (!category) {
-    category = (apiProduct['category_slug'] as string) || "";
+    category = (apiProduct["category_slug"] as string) || "";
   }
 
-  const unit = ((apiProduct['unit'] as string) || 
-               (apiProduct['size'] as string) || 
-               (apiProduct['variant'] as string) || "");
-  const badge = ((apiProduct['badge'] as string) || 
-                (apiProduct['badge_name'] as string) || undefined);
-  const tagsRaw = apiProduct['tags'];
+  const unit =
+    (apiProduct["unit"] as string) ||
+    (apiProduct["size"] as string) ||
+    (apiProduct["variant"] as string) ||
+    "";
+  const badge =
+    (apiProduct["badge"] as string) || (apiProduct["badge_name"] as string) || undefined;
+  const tagsRaw = apiProduct["tags"];
   const tags = Array.isArray(tagsRaw)
     ? tagsRaw
     : typeof tagsRaw === "string"
@@ -252,29 +284,37 @@ const mapApiProduct = (apiProduct: ApiProduct, categoryName: string = ""): Produ
   const discount = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
 
   return {
-    id: String(apiProduct['id'] ?? slugify(name)),
+    id: String(apiProduct["id"] ?? slugify(name)),
     name,
-    slug: String(apiProduct['slug'] ?? slugify(`${name}-${unit}`)),
+    slug: String(apiProduct["slug"] ?? slugify(`${name}-${unit}`)),
     category,
-    categoryName: categoryName || categoryLabel || (apiProduct['category_name'] as string) || "",
-    description: ((apiProduct['description'] as string) || 
-                 (apiProduct['long_description'] as string) || ""),
+    categoryName: categoryName || categoryLabel || (apiProduct["category_name"] as string) || "",
+    description:
+      (apiProduct["description"] as string) || (apiProduct["long_description"] as string) || "",
     price,
     mrp,
     discount,
     unit,
     image,
+    images,
     stock,
     rating,
     reviewCount,
     tags,
     badge,
-    bestseller: badge === "Bestseller" || (apiProduct['is_bestseller'] as boolean) === true,
-    featured: (apiProduct['is_featured'] as boolean) === true || (apiProduct['featured'] as boolean) === true,
-    brand: ((apiProduct['brand'] as string) || 
-           (apiProduct['brand_name'] as string) || "Jain Desi and Pure"),
+    bestseller: badge === "Bestseller" || (apiProduct["is_bestseller"] as boolean) === true,
+    featured:
+      (apiProduct["is_featured"] as boolean) === true ||
+      (apiProduct["featured"] as boolean) === true,
+    brand:
+      (apiProduct["brand"] as string) ||
+      (apiProduct["brand_name"] as string) ||
+      "Jain Desi and Pure",
   };
 };
+
+export const productImageFallback = (category: string) =>
+  CATEGORY_IMAGES[category] ?? CATEGORY_IMAGES["cold-pressed-oils"]!;
 
 // Fetch products for a specific category
 export const fetchProductsByCategory = async (
@@ -286,19 +326,19 @@ export const fetchProductsByCategory = async (
     // Try the direct endpoint first
     let url = `${API_BASE_URL}/categories/${categorySlug}/products?page=${page}&page_size=${pageSize}`;
     console.log(`[API] Fetching products for category: ${url}`);
-    
+
     let response = await fetch(url, { cache: "no-store" });
-    
+
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}: ${response.statusText}`);
     }
-    
+
     const data = await response.json();
     console.log(`[API] Products response for ${categorySlug}:`, data);
 
     // Handle various response structures
     let productList: any[] = [];
-    
+
     if (Array.isArray(data)) {
       productList = data;
     } else if (data.data && Array.isArray(data.data)) {
@@ -308,9 +348,9 @@ export const fetchProductsByCategory = async (
     } else if (data.items && Array.isArray(data.items)) {
       productList = data.items;
     }
-    
+
     console.log(`[API] Found ${productList.length} products in category ${categorySlug}`);
-    
+
     // Get category name for mapping
     const category = await categoryBySlug(categorySlug);
     const categoryName = category?.name || categorySlug;
@@ -322,7 +362,7 @@ export const fetchProductsByCategory = async (
       return mapped;
     });
     console.log(`[API] Mapped ${mappedProducts.length} products`);
-    
+
     return mappedProducts;
   } catch (error) {
     console.error(`[API] Error fetching products for category ${categorySlug}:`, error);
@@ -332,14 +372,20 @@ export const fetchProductsByCategory = async (
 
 const categoryPageRequests = new Map<string, Promise<CategoryPage>>();
 
-export const fetchCategoryPage = async (categorySlug: string, pageSize = 100): Promise<CategoryPage> => {
+export const fetchCategoryPage = async (
+  categorySlug: string,
+  pageSize = 100,
+): Promise<CategoryPage> => {
   const key = `${categorySlug}:${pageSize}`;
   const existingRequest = categoryPageRequests.get(key);
   if (existingRequest) return existingRequest;
 
-  const request = fetch(`${API_BASE_URL}/categories/${encodeURIComponent(categorySlug)}/products?page=1&page_size=${pageSize}`, {
-    cache: "no-store",
-  })
+  const request = fetch(
+    `${API_BASE_URL}/categories/${encodeURIComponent(categorySlug)}/products?page=1&page_size=${pageSize}`,
+    {
+      cache: "no-store",
+    },
+  )
     .then(async (response) => {
       if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
       const data = await response.json();
@@ -378,10 +424,11 @@ export const fetchAllProducts = async (): Promise<Product[]> => {
           : [];
     const categoryNames = new Map(categories.map((category) => [category.slug, category.name]));
     const allProducts = productList.map((product: ApiProduct) => {
-      const productCategory = product['category'];
-      const categorySlug = typeof productCategory === "object" && productCategory
-        ? productCategory['slug']
-        : product['category_slug'];
+      const productCategory = product["category"];
+      const categorySlug =
+        typeof productCategory === "object" && productCategory
+          ? productCategory["slug"]
+          : product["category_slug"];
       const mapped = mapApiProduct(product, categoryNames.get(categorySlug) ?? "");
       return mapped;
     });
@@ -397,20 +444,26 @@ export const getProducts = async (_forceRefresh = false): Promise<Product[]> => 
 
 // Product lookup functions
 export const productBySlug = async (slug: string) => {
-  const response = await fetch(`${API_BASE_URL}/products/${encodeURIComponent(slug)}`, { cache: "no-store" });
+  const response = await fetch(`${API_BASE_URL}/products/${encodeURIComponent(slug)}`, {
+    cache: "no-store",
+  });
   if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
   const product = await response.json();
   const category = product?.category;
-  const categoryName = typeof category === "object" ? category?.name ?? "" : product?.category_name ?? "";
+  const categoryName =
+    typeof category === "object" ? (category?.name ?? "") : (product?.category_name ?? "");
   return mapApiProduct(product, categoryName);
 };
 
 export const productById = async (id: string) => {
-  const response = await fetch(`${API_BASE_URL}/products/id/${encodeURIComponent(id)}`, { cache: "no-store" });
+  const response = await fetch(`${API_BASE_URL}/products/id/${encodeURIComponent(id)}`, {
+    cache: "no-store",
+  });
   if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
   const product = await response.json();
   const category = product?.category;
-  const categoryName = typeof category === "object" ? category?.name ?? "" : product?.category_name ?? "";
+  const categoryName =
+    typeof category === "object" ? (category?.name ?? "") : (product?.category_name ?? "");
   return mapApiProduct(product, categoryName);
 };
 
@@ -487,7 +540,9 @@ export const fetchHomePage = async (categoryPage = 1): Promise<HomePage> => {
   const data = await response.json();
   const categoryList = Array.isArray(data?.categories) ? data.categories : [];
   const categories: Category[] = categoryList.map((item: ApiCategory) => mapApiCategory(item));
-  const categoryById = new Map<string, Category>(categories.map((category: Category) => [String(category.id), category]));
+  const categoryById = new Map<string, Category>(
+    categories.map((category: Category) => [String(category.id), category]),
+  );
   const sections = categories.map((category: Category, index: number) => {
     const apiCategory = categoryList[index] ?? {};
     const products = Array.isArray(apiCategory.products)
@@ -503,9 +558,10 @@ export const fetchHomePage = async (categoryPage = 1): Promise<HomePage> => {
 
   const popularProducts = Array.isArray(data?.popular_products)
     ? data.popular_products.map((product: ApiProduct) => {
-        const categoryId = product['category'] && typeof product['category'] === "object"
-          ? String(product['category']['id'] ?? "")
-          : "";
+        const categoryId =
+          product["category"] && typeof product["category"] === "object"
+            ? String(product["category"]["id"] ?? "")
+            : "";
         return mapApiProduct(product, categoryById.get(categoryId)?.name ?? "");
       })
     : [];
@@ -539,7 +595,15 @@ export const megaMenu = [
   {
     title: "Oils",
     slug: "cold-pressed-oils",
-    links: ["Til Oil", "Groundnut Oil", "Mustard Oil", "Kalonji Oil", "Coconut Oil", "Almond Oil", "Flaxseed Oil"],
+    links: [
+      "Til Oil",
+      "Groundnut Oil",
+      "Mustard Oil",
+      "Kalonji Oil",
+      "Coconut Oil",
+      "Almond Oil",
+      "Flaxseed Oil",
+    ],
   },
   {
     title: "Atta & Flours",
@@ -562,4 +626,3 @@ export const megaMenu = [
     links: ["Makhana", "Papad", "Badi", "Cookies", "Rusk", "Chips", "Puffs"],
   },
 ];
-

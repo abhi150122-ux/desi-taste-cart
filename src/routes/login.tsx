@@ -7,6 +7,9 @@ import { useShop } from "@/context/shop";
 import { apiLoginCustomer, setAuthToken } from "@/lib/api";
 
 export const Route = createFileRoute("/login")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    returnTo: typeof search["returnTo"] === "string" ? search["returnTo"] : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Login — Jain Desi and Pure" },
@@ -21,6 +24,7 @@ export const Route = createFileRoute("/login")({
 });
 
 function LoginPage() {
+  const { returnTo: requestedReturnTo } = Route.useSearch();
   const { login } = useShop();
   const navigate = useNavigate();
   const [id, setId] = useState("");
@@ -48,8 +52,12 @@ function LoginPage() {
         : { mobile: id, phone: id, password };
 
       const result = await apiLoginCustomer(payload);
-      const token = typeof result === "object" && result && "token" in result ? String(result.token ?? "") : "";
-      const userData = (result && typeof result === "object" && "user" in result && result.user) || {
+      const token =
+        typeof result === "object" && result && "token" in result ? String(result.token ?? "") : "";
+      const userData = (result &&
+        typeof result === "object" &&
+        "user" in result &&
+        result.user) || {
         name: id.includes("@") ? id.split("@")[0]! : "Jain Customer",
         email: id.includes("@") ? id : "customer@jaindesiandpure.in",
         mobile: id.includes("@") ? "9876543210" : id,
@@ -57,15 +65,22 @@ function LoginPage() {
 
       if (token) setAuthToken(token);
 
-      login({
-        id: userData?.id ?? userData?.customer_id,
-        name: userData?.name || (id.includes("@") ? id.split("@")[0]! : "Jain Customer"),
-        email: userData?.email || (id.includes("@") ? id : "customer@jaindesiandpure.in"),
-        mobile: userData?.mobile || userData?.phone || userData?.phone_number || (id.includes("@") ? "9876543210" : id),
-      });
+      const returnTo = await login(
+        {
+          id: userData?.["id"] ?? userData?.["customer_id"],
+          name: userData?.["name"] || (id.includes("@") ? id.split("@")[0]! : "Jain Customer"),
+          email: userData?.["email"] || (id.includes("@") ? id : "customer@jaindesiandpure.in"),
+          mobile:
+            userData?.["mobile"] ||
+            userData?.["phone"] ||
+            userData?.["phone_number"] ||
+            (id.includes("@") ? "9876543210" : id),
+        },
+        requestedReturnTo,
+      );
 
       toast.success("Logged in successfully");
-      navigate({ to: "/account" });
+      navigate({ to: returnTo });
     } catch (error: any) {
       toast.error(error?.message || "Login failed. Please try again.");
     } finally {
@@ -82,7 +97,9 @@ function LoginPage() {
 
     try {
       setResetLoading(true);
-      await import("@/lib/api").then(({ apiSendPasswordResetOtp }) => apiSendPasswordResetOtp({ email: normalizedEmail }));
+      await import("@/lib/api").then(({ apiSendPasswordResetOtp }) =>
+        apiSendPasswordResetOtp({ email: normalizedEmail }),
+      );
       setResetStep("otp");
       setResetOtp("");
       toast.success("OTP sent to your email");
@@ -102,7 +119,9 @@ function LoginPage() {
 
     try {
       setResetLoading(true);
-      await import("@/lib/api").then(({ apiVerifyPasswordResetOtp }) => apiVerifyPasswordResetOtp({ email: normalizedEmail, otp: resetOtp }));
+      await import("@/lib/api").then(({ apiVerifyPasswordResetOtp }) =>
+        apiVerifyPasswordResetOtp({ email: normalizedEmail, otp: resetOtp }),
+      );
       setResetStep("reset");
       toast.success("OTP verified successfully");
     } catch (error: any) {
@@ -121,7 +140,9 @@ function LoginPage() {
 
     try {
       setResetLoading(true);
-      await import("@/lib/api").then(({ apiResetPassword }) => apiResetPassword({ email: normalizedEmail, otp: resetOtp, password: newPassword }));
+      await import("@/lib/api").then(({ apiResetPassword }) =>
+        apiResetPassword({ email: normalizedEmail, otp: resetOtp, password: newPassword }),
+      );
       setResetStep("idle");
       setResetEmail("");
       setResetOtp("");
@@ -142,10 +163,18 @@ function LoginPage() {
             <Leaf className="size-6" />
           </span>
           <h1 className="mt-4 text-center text-2xl font-bold">
-            {resetStep === "idle" ? "Welcome Back" : resetStep === "email" ? "Reset Password" : resetStep === "otp" ? "Verify OTP" : "Set New Password"}
+            {resetStep === "idle"
+              ? "Welcome Back"
+              : resetStep === "email"
+                ? "Reset Password"
+                : resetStep === "otp"
+                  ? "Verify OTP"
+                  : "Set New Password"}
           </h1>
           <p className="mt-1 text-center text-sm text-muted-foreground">
-            {resetStep === "idle" ? "Login to Jain Desi and Pure" : "Use the email verification flow to reset your password."}
+            {resetStep === "idle"
+              ? "Login to Jain Desi and Pure"
+              : "Use the email verification flow to reset your password."}
           </p>
 
           {resetStep === "idle" ? (
@@ -180,13 +209,24 @@ function LoginPage() {
                     </button>
                   </span>
                 </label>
-                <button type="submit" disabled={loginLoading} className="w-full rounded-xl bg-primary py-3 text-sm font-bold text-primary-foreground disabled:opacity-60">
+                <button
+                  type="submit"
+                  disabled={loginLoading}
+                  className="w-full rounded-xl bg-primary py-3 text-sm font-bold text-primary-foreground disabled:opacity-60"
+                >
                   {loginLoading ? "Logging in..." : "Login"}
                 </button>
               </form>
 
               <div className="mt-4 flex justify-between text-xs">
-                <button type="button" onClick={() => { setResetStep("email"); setResetEmail(""); }} className="text-muted-foreground hover:text-primary">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setResetStep("email");
+                    setResetEmail("");
+                  }}
+                  className="text-muted-foreground hover:text-primary"
+                >
                   Forgot Password?
                 </button>
                 <Link to="/signup" className="font-semibold text-primary">
@@ -264,7 +304,11 @@ function LoginPage() {
                         onClick={() => setShowNewPassword((visible) => !visible)}
                         className="absolute inset-y-0 right-0 grid w-10 place-items-center text-muted-foreground hover:text-foreground"
                       >
-                        {showNewPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                        {showNewPassword ? (
+                          <EyeOff className="size-4" />
+                        ) : (
+                          <Eye className="size-4" />
+                        )}
                       </button>
                     </span>
                   </label>

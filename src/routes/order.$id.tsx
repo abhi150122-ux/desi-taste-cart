@@ -42,6 +42,14 @@ function OrderPage() {
   }
 
   const stage = timeline.indexOf(order.status);
+  const statusHeading =
+    order.status === "Confirmed"
+      ? "Order Confirmed"
+      : order.status === "Packed"
+        ? "Your Order Is Packed"
+        : order.status === "Out for Delivery"
+          ? "Your Order Is Out for Delivery"
+          : "Your Order Has Been Delivered";
 
   return (
     <SiteLayout>
@@ -50,7 +58,7 @@ function OrderPage() {
           <span className="mx-auto grid size-16 place-items-center rounded-full bg-primary text-primary-foreground">
             <Check className="size-8" />
           </span>
-          <h1 className="mt-4 text-2xl font-bold">Order Placed Successfully!</h1>
+          <h1 className="mt-4 text-2xl font-bold">{statusHeading}</h1>
           <p className="mt-1 text-sm text-muted-foreground">Order #{order.id}</p>
 
           <dl className="mt-6 grid gap-3 text-left sm:grid-cols-2">
@@ -75,7 +83,7 @@ function OrderPage() {
             {order.items.map((i) => (
               <li key={i.productId} className="flex justify-between gap-3 rounded-xl bg-secondary/60 px-3 py-2">
                 <span className="min-w-0 truncate">
-                  {i.name} — {i.unit} × {i.qty}
+                  {i.name}{i.unit ? ` — ${i.unit}` : ""} × {i.qty}
                 </span>
                 <span className="shrink-0 font-semibold">{inr(i.price * i.qty)}</span>
               </li>

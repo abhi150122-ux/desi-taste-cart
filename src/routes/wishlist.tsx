@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { SiteLayout, Container, Breadcrumbs } from "@/components/site-layout";
 import { useShop } from "@/context/shop";
-import { productById, type Product } from "@/lib/catalog";
+import { productById, productImageFallback, type Product } from "@/lib/catalog";
 import { inr } from "@/lib/format";
 import { RetryImage } from "@/components/retry-image";
 
@@ -12,7 +12,10 @@ export const Route = createFileRoute("/wishlist")({
   head: () => ({
     meta: [
       { title: "Wishlist — Jain Desi and Pure" },
-      { name: "description", content: "Your saved pure desi grocery favourites, ready to move to cart." },
+      {
+        name: "description",
+        content: "Your saved pure desi grocery favourites, ready to move to cart.",
+      },
       { property: "og:title", content: "Wishlist — Jain Desi and Pure" },
       { property: "og:description", content: "Save and shop your favourite desi essentials." },
       { property: "og:type", content: "website" },
@@ -48,13 +51,17 @@ function WishlistPage() {
         <Breadcrumbs items={[{ label: "Wishlist" }]} />
         <h1 className="text-2xl font-bold sm:text-3xl">Wishlist</h1>
 
-        {items.length === 0 ? (
+        {isLoading ? (
+          <p className="mt-6 text-center text-sm text-muted-foreground">Loading wishlist...</p>
+        ) : items.length === 0 ? (
           <div className="mx-auto mt-6 max-w-md rounded-3xl border bg-card p-10 text-center">
             <span className="mx-auto grid size-16 place-items-center rounded-full bg-primary-soft text-primary">
               <Heart className="size-7" />
             </span>
             <p className="mt-4 text-lg font-bold">Your wishlist is empty</p>
-            <p className="mt-1 text-sm text-muted-foreground">Tap the heart on any product to save it here.</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Tap the heart on any product to save it here.
+            </p>
             <Link
               to="/"
               className="mt-6 inline-flex rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground"
@@ -65,9 +72,13 @@ function WishlistPage() {
         ) : (
           <div className="mt-6 space-y-3">
             {items.map((p) => (
-              <div key={p.id} className="grid grid-cols-[80px_minmax(0,1fr)] gap-4 rounded-2xl border bg-card p-3">
+              <div
+                key={p.id}
+                className="grid grid-cols-[80px_minmax(0,1fr)] gap-4 rounded-2xl border bg-card p-3"
+              >
                 <RetryImage
                   src={p.image}
+                  fallbackSrc={productImageFallback(p.category)}
                   alt={p.name}
                   width={160}
                   height={160}
@@ -88,10 +99,23 @@ function WishlistPage() {
                   <div className="mt-2 flex flex-wrap gap-2">
                     <button
                       type="button"
-                      onClick={() => {
-                        addToCart(p.id);
-                        toggleWishlist(p.id);
-                        toast.success(`${p.name} moved to cart`);
+                      onClick={async () => {
+                        try {
+                          const added = await addToCart(p.id, 1, {
+                            returnTo: "/cart",
+                            removeFromWishlist: true,
+                          });
+                          if (added) {
+                            toggleWishlist(p.id);
+                            toast.success(`${p.name} moved to cart`);
+                          }
+                        } catch (error) {
+                          toast.error(
+                            error instanceof Error
+                              ? error.message
+                              : "Could not move this product to your cart.",
+                          );
+                        }
                       }}
                       className="rounded-xl bg-primary px-4 py-1.5 text-xs font-bold text-primary-foreground"
                     >
