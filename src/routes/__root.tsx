@@ -15,6 +15,7 @@ import { ShopProvider } from "@/context/shop";
 import { Toaster } from "@/components/ui/sonner";
 import { isMaintenanceMode } from "@/lib/site-mode";
 import { Hammer, Clock3 } from "lucide-react";
+import { WhatsAppChatButton } from "@/components/whatsapp-chat-button";
 
 function MaintenancePage() {
   useEffect(() => {
@@ -35,8 +36,8 @@ function MaintenancePage() {
           We are working on something better
         </h1>
         <p className="mx-auto mt-4 max-w-md text-sm leading-6 text-muted-foreground sm:text-base">
-          Our website is temporarily unavailable while we make improvements.
-          Please check back shortly.
+          Our website is temporarily unavailable while we make improvements. Please check back
+          shortly.
         </p>
         <div className="mt-7 inline-flex items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground">
           <Clock3 className="size-4 text-primary" aria-hidden="true" />
@@ -126,7 +127,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Jain Desi and Pure — Pure Desi Taste, Naturally Better" },
       {
         name: "description",
-        content: "Cold pressed oils, desi ghee, dals, attas, spices and traditional Indian foods delivered fast.",
+        content:
+          "Cold pressed oils, desi ghee, dals, attas, spices and traditional Indian foods delivered fast.",
       },
       { name: "author", content: "Jain Desi and Pure" },
       { property: "og:title", content: "Jain Desi and Pure" },
@@ -145,7 +147,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "https://admin.jaindesipure.co.in/media/categories/logo.jpg", type: "image/jpeg" },
+      {
+        rel: "icon",
+        href: "https://admin.jaindesipure.co.in/media/categories/logo.jpg",
+        type: "image/jpeg",
+      },
     ],
   }),
 
@@ -176,6 +182,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <ShopProvider>
         {isMaintenanceMode ? <MaintenancePage /> : <Outlet />}
+        {!isMaintenanceMode && <WhatsAppChatButton />}
         <Toaster position="bottom-center" richColors />
       </ShopProvider>
     </QueryClientProvider>
