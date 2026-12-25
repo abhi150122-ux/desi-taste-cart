@@ -12,6 +12,10 @@ const pageLinks = [
     href: "/privacy-policy",
   },
   {
+    label: "Request Account Deletion",
+    href: "/delete-account",
+  },
+  {
     label: "Terms & Conditions",
     href: "mailto:care@jaindesiandpure.in?subject=Terms%20and%20Conditions%20enquiry",
   },
@@ -46,8 +50,11 @@ export function Footer() {
           <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
             {pageLinks.map((l) => (
               <li key={l.label}>
-                {l.href === "/privacy-policy" ? (
-                  <Link to="/privacy-policy" className="hover:text-primary">
+                {l.href === "/privacy-policy" || l.href === "/delete-account" ? (
+                  <Link
+                    to={l.href === "/privacy-policy" ? "/privacy-policy" : "/delete-account"}
+                    className="hover:text-primary"
+                  >
                     {l.label}
                   </Link>
                 ) : l.href.startsWith("/") ? (

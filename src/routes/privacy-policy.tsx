@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteLayout, Container, Breadcrumbs } from "@/components/site-layout";
 
 export const Route = createFileRoute("/privacy-policy")({
@@ -30,9 +30,7 @@ function PrivacyPolicyPage() {
           <header className="border-b pb-6">
             <p className="text-sm font-semibold text-primary">Legal</p>
             <h1 className="mt-2 text-3xl font-bold sm:text-4xl">Privacy Policy</h1>
-            <p className="mt-3 text-sm text-muted-foreground">
-              Effective date: December 25, 2026
-            </p>
+            <p className="mt-3 text-sm text-muted-foreground">Effective date: December 25, 2026</p>
             <p className="mt-5 text-sm leading-6 text-muted-foreground">
               This policy explains how Jain Desi and Pure collects, uses, and shares information
               when you visit jaindesipure.co.in, create an account, or place an order.
@@ -47,19 +45,19 @@ function PrivacyPolicyPage() {
               </p>
               <ul className="mt-3 list-disc space-y-2 pl-5">
                 <li>
-                  <strong className="text-foreground">Account details:</strong> name, email
-                  address, phone number, and the password needed to secure your account. Passwords
-                  are stored in hashed form, not as readable text.
+                  <strong className="text-foreground">Account details:</strong> name, email address,
+                  phone number, and the password needed to secure your account. Passwords are stored
+                  in hashed form, not as readable text.
                 </li>
                 <li>
-                  <strong className="text-foreground">Order and delivery details:</strong> items
-                  and quantities ordered, order and payment status, delivery address, and
-                  information you provide when contacting customer support.
+                  <strong className="text-foreground">Order and delivery details:</strong> items and
+                  quantities ordered, order and payment status, delivery address, and information
+                  you provide when contacting customer support.
                 </li>
                 <li>
-                  <strong className="text-foreground">Browser storage:</strong> essential
-                  sign-in, cart, and account state may be kept in your browser’s local storage so
-                  the website can provide those features.
+                  <strong className="text-foreground">Browser storage:</strong> essential sign-in,
+                  cart, and account state may be kept in your browser’s local storage so the website
+                  can provide those features.
                 </li>
                 <li>
                   <strong className="text-foreground">Technical information:</strong> our hosting
@@ -76,7 +74,9 @@ function PrivacyPolicyPage() {
                 <li>create and secure accounts, and verify email addresses with one-time codes;</li>
                 <li>accept, process, deliver, and provide updates about orders;</li>
                 <li>take payment, provide customer support, and respond to requests;</li>
-                <li>maintain business records and help detect fraud, misuse, or security issues;</li>
+                <li>
+                  maintain business records and help detect fraud, misuse, or security issues;
+                </li>
                 <li>operate, troubleshoot, and improve the website and its services; and</li>
                 <li>meet applicable legal obligations.</li>
               </ul>
@@ -86,11 +86,11 @@ function PrivacyPolicyPage() {
               <h2 className="text-lg font-bold text-foreground">3. Location and delivery</h2>
               <p className="mt-2">
                 If you have not saved a delivery address, your browser may ask for permission to
-                access your device’s location to show a nearby locality or postal code. If you
-                allow it, the browser sends coordinates to the OpenStreetMap Nominatim
-                service to look up that location. We use the returned locality for display; you
-                can deny or revoke location permission in your browser settings and enter or use a
-                delivery address instead.
+                access your device’s location to show a nearby locality or postal code. If you allow
+                it, the browser sends coordinates to the OpenStreetMap Nominatim service to look up
+                that location. We use the returned locality for display; you can deny or revoke
+                location permission in your browser settings and enter or use a delivery address
+                instead.
               </p>
               <p className="mt-2">
                 A saved delivery address is used to fulfill your order and may be shared with the
@@ -112,8 +112,8 @@ function PrivacyPolicyPage() {
             <section>
               <h2 className="text-lg font-bold text-foreground">5. When we share information</h2>
               <p className="mt-2">
-                We do not sell your personal information. We share it only as reasonably needed
-                to provide the service, including with:
+                We do not sell your personal information. We share it only as reasonably needed to
+                provide the service, including with:
               </p>
               <ul className="mt-3 list-disc space-y-2 pl-5">
                 <li>delivery personnel or partners who need delivery and contact details;</li>
@@ -138,14 +138,12 @@ function PrivacyPolicyPage() {
             </section>
 
             <section>
-              <h2 className="text-lg font-bold text-foreground">
-                6. Cookies and browser storage
-              </h2>
+              <h2 className="text-lg font-bold text-foreground">6. Cookies and browser storage</h2>
               <p className="mt-2">
                 The website uses browser storage and, where needed, essential cookies to maintain
                 sign-in, cart, and interface preferences. Clearing browser storage or blocking
-                essential cookies may sign you out or affect these features. You can manage or
-                clear browser data through your browser settings.
+                essential cookies may sign you out or affect these features. You can manage or clear
+                browser data through your browser settings.
               </p>
             </section>
 
@@ -158,8 +156,12 @@ function PrivacyPolicyPage() {
                 need to be retained after an account is closed.
               </p>
               <p className="mt-2">
-                To request access to, correction of, or deletion of your account information,
-                email{" "}
+                To request access to, correction of, or deletion of your account information, visit
+                our{" "}
+                <Link to="/delete-account" className="font-semibold text-primary hover:underline">
+                  account deletion request page
+                </Link>{" "}
+                or email{" "}
                 <a
                   href="mailto:care@jaindesiandpure.in"
                   className="font-semibold text-primary hover:underline"
@@ -177,17 +179,19 @@ function PrivacyPolicyPage() {
               <ul className="mt-2 list-disc space-y-2 pl-5">
                 <li>Contact us to request access to or correction or deletion of your details.</li>
                 <li>Use your browser settings to deny or withdraw location permission.</li>
-                <li>Clear browser storage, understanding that this may sign you out or clear cart state.</li>
+                <li>
+                  Clear browser storage, understanding that this may sign you out or clear cart
+                  state.
+                </li>
               </ul>
             </section>
 
             <section>
               <h2 className="text-lg font-bold text-foreground">9. Security</h2>
               <p className="mt-2">
-                We use reasonable safeguards designed to protect information. Website
-                communications with our services use HTTPS, and account passwords are stored in
-                hashed form. No online service or storage system can be guaranteed completely
-                secure.
+                We use reasonable safeguards designed to protect information. Website communications
+                with our services use HTTPS, and account passwords are stored in hashed form. No
+                online service or storage system can be guaranteed completely secure.
               </p>
             </section>
 
@@ -210,20 +214,16 @@ function PrivacyPolicyPage() {
             </section>
 
             <section>
-              <h2 className="text-lg font-bold text-foreground">
-                12. Changes to this policy
-              </h2>
+              <h2 className="text-lg font-bold text-foreground">12. Changes to this policy</h2>
               <p className="mt-2">
-                We may update this policy when our services or information practices change. We
-                will post the revised policy on this page and update its effective date.
+                We may update this policy when our services or information practices change. We will
+                post the revised policy on this page and update its effective date.
               </p>
             </section>
 
             <section className="rounded-2xl bg-secondary/60 p-5">
               <h2 className="text-lg font-bold text-foreground">13. Contact us</h2>
-              <p className="mt-2">
-                For privacy questions or requests, contact Jain Desi and Pure:
-              </p>
+              <p className="mt-2">For privacy questions or requests, contact Jain Desi and Pure:</p>
               <ul className="mt-3 space-y-2">
                 <li>
                   Email:{" "}

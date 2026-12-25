@@ -217,25 +217,29 @@ function AccountPage() {
               {" · Mon–Sat, 8 AM to 9 PM"}
             </p>
             <div className="mt-3 flex flex-wrap gap-2 text-xs text-muted-foreground">
-              {["Terms & Conditions", "Privacy Policy", "Shipping Policy", "Refund Policy"].map(
-                (label) => (
-                  label === "Privacy Policy" ? (
-                    <Link
-                      key={label}
-                      to="/privacy-policy"
-                      className="rounded-full border px-3 py-1 hover:border-primary hover:text-primary"
-                    >
-                      {label}
-                    </Link>
-                  ) : (
-                    <a
-                      key={label}
-                      href={`mailto:care@jaindesiandpure.in?subject=${encodeURIComponent(`${label} enquiry`)}`}
-                      className="rounded-full border px-3 py-1 hover:border-primary hover:text-primary"
-                    >
-                      {label}
-                    </a>
-                  )
+              {[
+                "Terms & Conditions",
+                "Privacy Policy",
+                "Request Account Deletion",
+                "Shipping Policy",
+                "Refund Policy",
+              ].map((label) =>
+                label === "Privacy Policy" || label === "Request Account Deletion" ? (
+                  <Link
+                    key={label}
+                    to={label === "Privacy Policy" ? "/privacy-policy" : "/delete-account"}
+                    className="rounded-full border px-3 py-1 hover:border-primary hover:text-primary"
+                  >
+                    {label}
+                  </Link>
+                ) : (
+                  <a
+                    key={label}
+                    href={`mailto:care@jaindesiandpure.in?subject=${encodeURIComponent(`${label} enquiry`)}`}
+                    className="rounded-full border px-3 py-1 hover:border-primary hover:text-primary"
+                  >
+                    {label}
+                  </a>
                 ),
               )}
             </div>
